@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="light" />
+<title>Diário</title>
+<style>
+:root{
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ink: #3a2b28;
+  --ink-2: #6b5a55;
+  --ink-3: #8b7a72;
+  --paper: #fbf7f0;
+  --book-w: min(100%, 430px);
+}
+*{ box-sizing: border-box; }
+html, body{ margin:0; min-height:100%; }
+body{
+  font-family: var(--font-text);
+  color: var(--ink);
+  background: radial-gradient(130% 90% at 50% 0%, #f8f1e6 0%, #ece2d3 55%, #ded1c0 100%);
+  background-attachment: fixed;
+  -webkit-text-size-adjust: 100%;
+}
+[hidden]{ display: none !important; }
+
+.wrap{
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px calc(22px + env(safe-area-inset-bottom));
+}
+
+/* ---------- a tranca ---------- */
+
+.lock-card{
+  width: min(100%, 352px);
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 28px 22px 20px;
+  text-align: center;
+  box-shadow:
+    0 1px 1px rgba(37,31,33,.08),
+    0 18px 34px -22px rgba(37,31,33,.45);
+}
+.lock-mark{ display:block; margin:0 auto; width:26px; height:26px; color:#8a6f4d; }
+.lock-card h1{
+  margin: 10px 0 6px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  letter-spacing: .01em;
+  color: var(--ink);
+}
+.lock-sub{ margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+#lock-form{ display: flex; gap: 8px; margin-top: 20px; }
+#pw{
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(120,96,78,.35);
+  background: #fff;
+  color: var(--ink);
+}
+#pw:focus{ outline: none; border-color: rgba(90,64,50,.6); box-shadow: 0 0 0 3px rgba(120,96,78,.12); }
+#unlock-btn{
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 15px;
+  padding: 11px 16px;
+  border-radius: 8px;
+  border: 1px solid #4a3531;
+  background: #4a3531;
+  color: #f6eedd;
+  cursor: pointer;
+}
+#unlock-btn:disabled{ opacity: .55; }
+.lock-msg{ min-height: 18px; margin: 12px 0 0; font-size: 13px; color: #9a3b2f; }
+.lock-foot{ margin: 12px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+
+/* ---------- o livro ---------- */
+
+.diario-book{ display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.diario-bar{
+  width: var(--book-w);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: -4px;
+}
+.diario-bar-title{ font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3); }
+.diario-today{
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: .06em;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(120,96,78,.3);
+  background: rgba(255,255,255,.55);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.diario-frame{
+  position: relative;
+  width: var(--book-w);
+  aspect-ratio: 0.70;
+  perspective: 1900px;
+  perspective-origin: 50% 42%;
+  overflow: hidden;
+  border-radius: 3px 7px 7px 3px;
+  background: #fbf7f0;
+  box-shadow:
+    0 1px 1px rgba(37,31,33,.10),
+    0 10px 18px -8px rgba(37,31,33,.28),
+    0 34px 48px -26px rgba(37,31,33,.34);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.diario-frame:active{ cursor: grabbing; }
+.diario-frame:focus{ outline: none; }
+.diario-frame:focus-visible{ outline: 2px solid rgba(77,53,51,.35); outline-offset: 6px; }
+
+/* corte das folhas, na borda direita */
+.diario-frame::after{
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; right: 0;
+  width: 6px;
+  z-index: 80;
+  pointer-events: none;
+  border-radius: 0 7px 7px 0;
+  background: repeating-linear-gradient(90deg, rgba(74,52,40,.16) 0 1px, #f7f0e4 1px 2px);
+  box-shadow: inset -1px 0 0 rgba(60,40,30,.22);
+}
+
+.diario-leaf{
+  position: absolute;
+  inset: 0;
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+  transition: transform 840ms cubic-bezier(.36,.05,.2,1);
+  will-change: transform;
+}
+.diario-leaf.is-dragging{ transition: none; }
+
+.diario-face{
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 3px 7px 7px 3px;
+}
+.diario-back{
+  transform: rotateY(180deg);
+  background: linear-gradient(90deg, #ece3d5 0%, #f8f3ea 22%, #fbf7f0 100%);
+}
+
+/* ---------- página ---------- */
+
+.diario-page{
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 26px 22px 30px;
+  background: #fbf7f0;
+  box-shadow:
+    inset 24px 0 26px -26px rgba(74,52,40,.55),
+    inset 0 1px 0 rgba(255,255,255,.7);
+  overflow: hidden;
+}
+.diario-page-grain{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .9;
+  background-image:
+    repeating-linear-gradient(112deg, rgba(122,96,74,.045) 0 1px, rgba(0,0,0,0) 1px 3px),
+    repeating-linear-gradient(22deg, rgba(122,96,74,.032) 0 1px, rgba(0,0,0,0) 1px 4px),
+    radial-gradient(70% 45% at 85% 105%, rgba(150,120,95,.07), rgba(0,0,0,0) 70%);
+  background-size: 6px 6px, 9px 9px, 100% 100%;
+  mix-blend-mode: multiply;
+}
+.diario-page-head{ position: relative; padding-bottom: 14px; border-bottom: 1px solid rgba(120,96,78,.16); }
+.diario-page-label{
+  display: block;
+  font-family: var(--font-text);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.diario-page-title{
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.18;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.diario-page-body{
+  position: relative;
+  flex: 1;
+  padding-top: 16px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(15.5px * var(--diario-fit, 1));
+  line-height: 1.66;
+  color: #3e2f2c;
+  overflow: hidden;
+}
+.diario-page-body p{ margin: 0 0 12px; }
+.diario-page-body p:last-child{ margin-bottom: 0; }
+.diario-page-body > p:first-child::first-letter{
+  font-family: var(--font-display);
+  font-size: 2.9em;
+  line-height: .82;
+  float: left;
+  padding: 3px 7px 0 0;
+  color: var(--ink);
+}
+.diario-page.is-empty .diario-page-body{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 36px;
+}
+.diario-empty-rule{ display: block; width: 26px; height: 1px; background: rgba(120,96,78,.35); margin-bottom: 18px; }
+.diario-page-body p.diario-empty-line{
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.34;
+  color: var(--ink);
+}
+.diario-page-body p.diario-empty-note{
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.diario-page-foot{
+  position: relative;
+  padding-top: 10px;
+  text-align: center;
+  font-family: var(--font-text);
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: var(--ink-3);
+}
+.diario-page-shade,
+.diario-page-cast{ position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.diario-page-shade{ background: linear-gradient(90deg, rgba(52,34,24,.85) 0%, rgba(52,34,24,.25) 45%, rgba(52,34,24,.05) 100%); }
+.diario-page-cast{ background: linear-gradient(90deg, rgba(58,38,26,.85) 0%, rgba(58,38,26,.28) 30%, rgba(58,38,26,.06) 52%, rgba(58,38,26,0) 66%); }
+
+/* ---------- capa ---------- */
+
+.diario-cover{
+  position: relative;
+  height: 100%;
+  padding: 22px;
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255,255,255,.10), rgba(255,255,255,0) 60%),
+    linear-gradient(145deg, #57403b 0%, #45312d 55%, #3a2926 100%);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), inset 18px 0 22px -22px rgba(0,0,0,.9);
+}
+.diario-cover-grain{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .5;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 1px, rgba(0,0,0,0) 1px 3px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.06) 0 1px, rgba(0,0,0,0) 1px 3px);
+  mix-blend-mode: overlay;
+}
+.diario-cover-hinge{
+  position: absolute;
+  top: 0; bottom: 0; left: 16px;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.15));
+  box-shadow: 1px 0 0 rgba(255,255,255,.06);
+}
+.diario-cover-plate{
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid rgba(216,183,106,.42);
+  padding: 26px 18px;
+  text-align: center;
+}
+.diario-cover-rule{ display: block; width: 34px; height: 1px; background: rgba(216,183,106,.6); }
+.diario-cover-title{
+  font-family: var(--font-display);
+  font-size: clamp(30px, 9vw, 40px);
+  line-height: 1;
+  letter-spacing: .02em;
+  color: #efe2bd;
+  text-shadow: 0 1px 0 rgba(0,0,0,.45);
+}
+.diario-cover-name{
+  font-family: var(--font-text);
+  font-size: 11px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: rgba(239,226,189,.72);
+}
+.diario-cover-year{
+  font-family: var(--font-text);
+  font-size: 10px;
+  letter-spacing: .22em;
+  color: rgba(239,226,189,.55);
+}
+
+/* ---------- controles ---------- */
+
+.diario-controls{ display: flex; align-items: center; gap: 14px; }
+.btn{
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(120,96,78,.35);
+  background: rgba(255,255,255,.62);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.btn:disabled{ opacity: .38; cursor: default; }
+.diario-counter{
+  min-width: 108px;
+  text-align: center;
+  font-family: var(--font-text);
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--ink-2);
+}
+.diario-hint{
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink-3);
+  max-width: 300px;
+}
+
+@media (max-width: 420px){
+  .diario-page{ padding: 22px 18px 14px 22px; }
+  .diario-page-head{ padding-bottom: 12px; }
+  .diario-page-body{ padding-top: 14px; font-size: calc(14.5px * var(--diario-fit, 1)); line-height: 1.62; }
+  .diario-page-title{ font-size: 19px; }
+  .diario-book{ gap: 14px; }
+  .diario-controls{ gap: 8px; }
+  .diario-counter{ min-width: 84px; font-size: 11px; }
+}
+
+@media (min-width: 768px){
+  :root{ --book-w: 470px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .diario-leaf{ transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lock" class="lock-card" aria-labelledby="lock-title">
+    <svg class="lock-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="1.6"></rect>
+      <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"></path>
+      <circle cx="12" cy="15.4" r="1.1"></circle>
+    </svg>
+    <h1 id="lock-title">Diário</h1>
+    <p class="lock-sub">Este livro está trancado. Digite a senha para abrir.</p>
+    <form id="lock-form" autocomplete="off">
+      <input id="pw" type="password" placeholder="senha" aria-label="Senha do diário"
+             autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+      <button type="submit" id="unlock-btn">Abrir</button>
+    </form>
+    <p id="lock-msg" class="lock-msg" role="status" aria-live="polite"></p>
+    <p class="lock-foot">O texto do livro fica cifrado. Sem a senha, ninguém lê, nem quem hospeda.</p>
+  </section>
+
+  <main id="app" hidden></main>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var ITER = 310000;
+  var EMPTY_LINE = 'Esta página ainda está em branco.';
+  var EMPTY_NOTE = 'Quando você mandar o áudio de hoje, eu escrevo aqui com as suas palavras: o que você fez, com quem falou, o que ficou na sua cabeça.';
+
+  var lockEl = document.getElementById('lock');
+  var appEl  = document.getElementById('app');
+  var formEl = document.getElementById('lock-form');
+  var pwEl   = document.getElementById('pw');
+  var msgEl  = document.getElementById('lock-msg');
+  var btnEl  = document.getElementById('unlock-btn');
+
+  /* ---------- bytes ---------- */
+
+  function b64ToBytes(s){
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(buf){
+    var bytes = new Uint8Array(buf), s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+
+  function deriveKey(password, salt, iterations){
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey'])
+      .then(function(base){
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' },
+          base,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt', 'encrypt']
+        );
+      });
+  }
+
+  /* Selagem: recebe a senha e o texto puro, devolve o envelope cifrado. */
+  window.diarioSeal = function(password, plaintext){
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv   = crypto.getRandomValues(new Uint8Array(12));
+    return deriveKey(password, salt, ITER).then(function(key){
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(plaintext));
+    }).then(function(ct){
+      return JSON.stringify({
+        v: 1,
+        kdf: { iterations: ITER, salt: bytesToB64(salt) },
+        iv: bytesToB64(iv),
+        ct: bytesToB64(ct)
+      });
+    });
+  };
+
+  /* ---------- montagem do livro ---------- */
+
+  function el(tag, cls, text){
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function todayLabel(){
+    var s = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function buildLeaves(days){
+    var out = [{ kind: 'cover' }];
+    if (days && days.length){
+      days.forEach(function(d, i){
+        out.push({ kind: 'page', number: i + 1, label: d.label || '', title: d.title, paragraphs: d.paragraphs || [] });
+      });
+    } else {
+      out.push({ kind: 'empty', number: 1, label: todayLabel() });
+    }
+    return out;
+  }
+
+  function coverNode(){
+    var cover = el('div', 'diario-cover');
+    cover.appendChild(el('div', 'diario-cover-grain'));
+    cover.appendChild(el('div', 'diario-cover-hinge'));
+    var plate = el('div', 'diario-cover-plate');
+    plate.appendChild(el('span', 'diario-cover-rule'));
+    plate.appendChild(el('span', 'diario-cover-title', 'Diário'));
+    plate.appendChild(el('span', 'diario-cover-name', 'Wellyson'));
+    plate.appendChild(el('span', 'diario-cover-rule'));
+    plate.appendChild(el('span', 'diario-cover-year', String(new Date().getFullYear())));
+    cover.appendChild(plate);
+    return cover;
+  }
+
+  function pageNode(leaf){
+    var empty = leaf.kind === 'empty';
+    var page = el('div', 'diario-page' + (empty ? ' is-empty' : ''));
+    page.appendChild(el('div', 'diario-page-grain'));
+
+    var head = el('div', 'diario-page-head');
+    head.appendChild(el('span', 'diario-page-label', leaf.label));
+    if (!empty && leaf.title) head.appendChild(el('h3', 'diario-page-title', leaf.title));
+    page.appendChild(head);
+
+    var body = el('div', 'diario-page-body');
+    if (!empty){
+      leaf.paragraphs.forEach(function(p){ body.appendChild(el('p', null, p)); });
+    } else {
+      body.appendChild(el('span', 'diario-empty-rule'));
+      body.appendChild(el('p', 'diario-empty-line', EMPTY_LINE));
+      body.appendChild(el('p', 'diario-empty-note', EMPTY_NOTE));
+    }
+    page.appendChild(body);
+
+    var foot = el('div', 'diario-page-foot');
+    foot.appendChild(el('span', null, String(leaf.number)));
+    page.appendChild(foot);
+
+    page.appendChild(el('div', 'diario-page-shade'));
+    page.appendChild(el('div', 'diario-page-cast'));
+    return page;
+  }
+
+  var state = { leaves: [], els: [], current: 0, drag: null, start: null, frame: null, counter: null, prev: null, next: null, today: null };
+
+  function paint(){
+    var last = state.leaves.length - 1;
+    var drag = state.drag;
+
+    state.els.forEach(function(node, i){
+      var turning = !!drag && ((drag.dir === 'fwd' && i === state.current) || (drag.dir === 'back' && i === state.current - 1));
+      var angle;
+      if (drag && drag.dir === 'fwd' && i === state.current) angle = -180 * drag.progress;
+      else if (drag && drag.dir === 'back' && i === state.current - 1) angle = -180 + 180 * drag.progress;
+      else angle = i < state.current ? -180 : 0;
+
+      node.style.transform = 'rotateY(' + angle + 'deg)';
+      node.style.zIndex = turning ? 60 : (state.leaves.length - i);
+      if (turning) node.classList.add('is-dragging'); else node.classList.remove('is-dragging');
+      node.setAttribute('aria-hidden', i === state.current ? 'false' : 'true');
+
+      var shade = node.querySelector('.diario-page-shade');
+      if (shade) shade.style.opacity = (turning && drag) ? (Math.sin(drag.progress * Math.PI) * 0.4) : 0;
+      var cast = node.querySelector('.diario-page-cast');
+      if (cast){
+        var castIndex = drag ? (drag.dir === 'fwd' ? state.current + 1 : state.current) : -1;
+        cast.style.opacity = (drag && i === castIndex) ? (Math.sin(drag.progress * Math.PI) * 0.34) : 0;
+      }
+    });
+
+    if (state.counter) state.counter.textContent = state.current === 0 ? 'Capa' : ('Página ' + state.current + ' de ' + last);
+    if (state.prev) state.prev.disabled = state.current === 0;
+    if (state.next) state.next.disabled = state.current === last;
+    if (state.today) state.today.hidden = !(last > 1 && state.current !== last);
+  }
+
+  function go(dir){
+    if (dir === 'fwd' && state.current < state.leaves.length - 1) state.current += 1;
+    else if (dir === 'back' && state.current > 0) state.current -= 1;
+    else return;
+    paint();
+  }
+
+  function fitPages(){
+    var bodies = appEl.querySelectorAll('.diario-page-body');
+    for (var i = 0; i < bodies.length; i++){
+      var body = bodies[i];
+      var page = body.parentElement;
+      if (!page || page.classList.contains('is-empty')) continue;
+      var scale = 1;
+      body.style.setProperty('--diario-fit', '1');
+      while (body.scrollHeight > body.clientHeight + 1 && scale > 0.72){
+        scale = Math.round((scale - 0.04) * 100) / 100;
+        body.style.setProperty('--diario-fit', String(scale));
+      }
+    }
+  }
+
+  function renderBook(days){
+    state.leaves = buildLeaves(days);
+    state.current = 0;
+    state.drag = null;
+    state.start = null;
+    appEl.innerHTML = '';
+
+    var book = el('div', 'diario-book');
+
+    var bar = el('div', 'diario-bar');
+    bar.appendChild(el('span', 'diario-bar-title', 'Meu diário'));
+    var todayBtn = el('button', 'diario-today', 'Hoje');
+    todayBtn.type = 'button';
+    todayBtn.addEventListener('click', function(){
+      state.current = state.leaves.length - 1;
+      paint();
+    });
+    bar.appendChild(todayBtn);
+    book.appendChild(bar);
+
+    var frame = el('div', 'diario-frame');
+    frame.tabIndex = 0;
+    frame.setAttribute('role', 'group');
+    frame.setAttribute('aria-label', 'Livro do diário. Arrasta a página ou usa as setas.');
+    book.appendChild(frame);
+
+    state.els = state.leaves.map(function(leaf){
+      var wrapper = el('div', 'diario-leaf');
+      var front = el('div', 'diario-face diario-front');
+      front.appendChild(leaf.kind === 'cover' ? coverNode() : pageNode(leaf));
+      wrapper.appendChild(front);
+      var back = el('div', 'diario-face diario-back');
+      back.setAttribute('aria-hidden', 'true');
+      wrapper.appendChild(back);
+      frame.appendChild(wrapper);
+      return wrapper;
+    });
+
+    var controls = el('div', 'diario-controls');
+    var prevBtn = el('button', 'btn', 'Anterior');
+    prevBtn.type = 'button';
+    var counter = el('span', 'diario-counter');
+    counter.setAttribute('aria-live', 'polite');
+    var nextBtn = el('button', 'btn', 'Próxima');
+    nextBtn.type = 'button';
+    prevBtn.addEventListener('click', function(){ go('back'); });
+    nextBtn.addEventListener('click', function(){ go('fwd'); });
+    controls.appendChild(prevBtn);
+    controls.appendChild(counter);
+    controls.appendChild(nextBtn);
+    book.appendChild(controls);
+
+    book.appendChild(el('p', 'diario-hint', 'Arrasta o canto da página para virar, ou toca na borda direita.'));
+
+    appEl.appendChild(book);
+
+    state.frame = frame;
+    state.counter = counter;
+    state.prev = prevBtn;
+    state.next = nextBtn;
+    state.today = todayBtn;
+
+    bindFrame(frame);
+    paint();
+    fitPages();
+  }
+
+  /* ---------- virar a página ---------- */
+
+  function bindFrame(frame){
+    frame.addEventListener('pointerdown', function(event){
+      var rect = frame.getBoundingClientRect();
+      state.start = { x: event.clientX, y: event.clientY, width: rect.width, decided: false, dir: null };
+      try { frame.setPointerCapture(event.pointerId); } catch (e) { /* capture é só um extra */ }
+    });
+
+    frame.addEventListener('pointermove', function(event){
+      var start = state.start;
+      if (!start) return;
+      var dx = event.clientX - start.x;
+      var dy = event.clientY - start.y;
+      if (!start.decided){
+        if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+        start.decided = true;
+        if (dx < 0 && state.current < state.leaves.length - 1) start.dir = 'fwd';
+        else if (dx > 0 && state.current > 0) start.dir = 'back';
+        else { state.start = null; return; }
+      }
+      if (!start.dir) return;
+      var progress = Math.min(1, Math.max(0, Math.abs(dx) / (start.width || 1)));
+      state.drag = { dir: start.dir, progress: progress };
+      paint();
+    });
+
+    function finish(event){
+      var start = state.start;
+      var active = state.drag;
+      state.start = null;
+      state.drag = null;
+      if (!start){ paint(); return; }
+      if (!start.decided){
+        var rect = frame.getBoundingClientRect();
+        var x = event.clientX - rect.left;
+        if (x > rect.width * 0.6 && state.current < state.leaves.length - 1) go('fwd');
+        else if (x < rect.width * 0.4 && state.current > 0) go('back');
+        else paint();
+        return;
+      }
+      if (active && active.progress > 0.3) go(active.dir);
+      else paint();
+    }
+
+    frame.addEventListener('pointerup', finish);
+    frame.addEventListener('pointercancel', function(){
+      state.start = null;
+      state.drag = null;
+      paint();
+    });
+
+    frame.addEventListener('keydown', function(event){
+      if (event.key === 'ArrowRight'){ event.preventDefault(); go('fwd'); }
+      if (event.key === 'ArrowLeft'){ event.preventDefault(); go('back'); }
+    });
+
+    window.addEventListener('resize', function(){
+      clearTimeout(frame._fitTimer);
+      frame._fitTimer = setTimeout(fitPages, 150);
+    });
+  }
+
+  /* ---------- abrir ---------- */
+
+  function showBook(days){
+    lockEl.hidden = true;
+    appEl.hidden = false;
+    renderBook(days);
+  }
+
+  formEl.addEventListener('submit', function(event){
+    event.preventDefault();
+    var password = pwEl.value;
+    if (!password){ msgEl.textContent = 'Digite a senha.'; return; }
+    msgEl.textContent = '';
+    btnEl.disabled = true;
+    btnEl.textContent = 'Abrindo...';
+
+    fetch('diary.enc.json', { cache: 'no-store' })
+      .then(function(res){
+        if (!res.ok) throw new Error('sem-dados');
+        return res.json();
+      })
+      .then(function(box){
+        return deriveKey(password, b64ToBytes(box.kdf.salt), box.kdf.iterations || ITER).then(function(key){
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(box.iv) }, key, b64ToBytes(box.ct));
+        });
+      })
+      .then(function(plain){
+        var days = JSON.parse(new TextDecoder().decode(plain));
+        pwEl.value = '';
+        showBook(days);
+      })
+      .catch(function(err){
+        pwEl.value = '';
+        pwEl.focus();
+        msgEl.textContent = (err && err.message === 'sem-dados')
+          ? 'O livro ainda não foi selado.'
+          : 'Senha incorreta.';
+      })
+      .then(function(){
+        btnEl.disabled = false;
+        btnEl.textContent = 'Abrir';
+      });
+  });
+
+  /* usado só para conferir o livro sem a senha */
+  window.diarioRender = function(days){ showBook(days || []); };
+})();
+</script>
+</body>
+</html>
