@@ -194,24 +194,26 @@ body{
   background-size: 6px 6px, 9px 9px, 100% 100%;
   mix-blend-mode: multiply;
 }
-.diario-page-head{ position: relative; padding-bottom: 14px; border-bottom: 1px solid rgba(120,96,78,.16); }
+.diario-page-head{ position: relative; padding-bottom: 15px; border-bottom: 1px solid rgba(120,96,78,.18); }
+/* a data é o título da página: grande, no alto, e é o dia do áudio */
 .diario-page-label{
   display: block;
-  font-family: var(--font-text);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -.015em;
+  color: var(--ink);
 }
 .diario-page-title{
-  margin: 8px 0 0;
+  margin: 7px 0 0;
   font-family: var(--font-display);
+  font-style: italic;
   font-weight: 400;
-  font-size: 21px;
-  line-height: 1.18;
-  letter-spacing: -.02em;
-  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--ink-2);
 }
 .diario-page-body{
   position: relative;
@@ -367,7 +369,8 @@ body{
   .diario-page{ padding: 22px 18px 14px 22px; }
   .diario-page-head{ padding-bottom: 12px; }
   .diario-page-body{ padding-top: 14px; font-size: calc(14.5px * var(--diario-fit, 1)); line-height: 1.62; }
-  .diario-page-title{ font-size: 19px; }
+  .diario-page-label{ font-size: 21px; }
+  .diario-page-title{ font-size: 14px; }
   .diario-book{ gap: 14px; }
   .diario-controls{ gap: 8px; }
   .diario-counter{ min-width: 84px; font-size: 11px; }
@@ -509,8 +512,8 @@ body{
     page.appendChild(el('div', 'diario-page-grain'));
 
     var head = el('div', 'diario-page-head');
-    head.appendChild(el('span', 'diario-page-label', leaf.label));
-    if (!empty && leaf.title) head.appendChild(el('h3', 'diario-page-title', leaf.title));
+    head.appendChild(el('h3', 'diario-page-label', leaf.label));
+    if (!empty && leaf.title) head.appendChild(el('span', 'diario-page-title', leaf.title));
     page.appendChild(head);
 
     var body = el('div', 'diario-page-body');
