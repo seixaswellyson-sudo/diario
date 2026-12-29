@@ -737,7 +737,7 @@ body{
     btnEl.disabled = true;
     btnEl.textContent = 'Abrindo...';
 
-    fetch('diary.enc.json', { cache: 'no-store' })
+    fetch('diary.enc.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(res){
         if (!res.ok) throw new Error('sem-dados');
         return res.json();
